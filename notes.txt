@@ -1,0 +1,445 @@
+****************quantity**************************
+<div>
+  <label for="qty">Quantity:</label>
+  <input 
+      type="text" 
+      id="qty" 
+      value="1" 
+      maxlength="3" 
+      oninput="filterQty(this)"
+      onblur="fixQty(this)"
+  >
+</div>
+
+<script>
+function filterQty(input) {
+    // Remove all non-numeric characters
+    input.value = input.value.replace(/[^0-9]/g, '');
+
+    // If value > 999, cap it
+    if (parseInt(input.value) > 999) {
+        input.value = "999";
+    }
+}
+
+function fixQty(input) {
+    // If empty or 0 on blur, reset to 1
+    if (input.value === "" || input.value === "0") {
+        input.value = "1";
+    }
+}
+
+</script>
+*********************** validation of textarea
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Textarea Validation</title>
+  <style>
+    #container {
+      width: 400px;
+      margin: 20px;
+    }
+    textarea {
+      width: 100%;
+      height: 100px;
+    }
+    .error {
+      color: red;
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+
+<div id="container">
+  <textarea id="myTextarea" maxlength="200" placeholder="Enter text..."></textarea>
+  <div id="error" class="error"></div>
+</div>
+
+<script>
+  const textarea = document.getElementById('myTextarea');
+  const errorDiv = document.getElementById('error');
+
+  textarea.addEventListener('keypress', (event) => {
+    const char = event.key;
+
+    // Allowed characters: alphabets, numbers, comma, period, double quotes, parentheses
+    const allowedRegex = /[a-zA-Z0-9,."()]/;
+
+    if (!allowedRegex.test(char)) {
+      event.preventDefault(); // Block invalid character
+      errorDiv.textContent = 'Only alphabets, numbers, comma (,), period (.), double quotes ("), and parentheses () are allowed.';
+    } else {
+      errorDiv.textContent = '';
+    }
+  });
+
+  // Optional: Also prevent pasting invalid content
+  textarea.addEventListener('paste', (event) => {
+    const paste = (event.clipboardData || window.clipboardData).getData('text');
+    const allowedRegex = /^[a-zA-Z0-9,."()]*$/;
+    if (!allowedRegex.test(paste)) {
+      event.preventDefault();
+      errorDiv.textContent = 'Pasted content contains invalid characters!';
+    } else {
+      errorDiv.textContent = '';
+    }
+  });
+</script>
+
+</body>
+</html>
+************************** time validation partially***************
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>DateTime Picker Example</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jquery-datetimepicker/2.5.20/jquery.datetimepicker.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-datetimepicker/2.5.20/jquery.datetimepicker.full.min.js"></script>
+</head>
+<body>
+    <h2>Select Date and Time:</h2>
+    <input type="text" id="datetimepicker" placeholder="Select date & time">
+
+    <script>
+    $(document).ready(function() {
+        $('#datetimepicker').datetimepicker({
+            format: 'Y-m-d H:i',
+            step: 15,
+            minDate: 0, // Disable past dates
+            onShow: function(ct) {
+                const now = new Date();
+                const inputVal = this.val();
+                let selectedDate;
+
+                if (inputVal) {
+                    selectedDate = new Date(inputVal);
+                } else {
+                    selectedDate = ct || now;
+                }
+
+                // Format dates to compare only Y-M-D
+                const todayStr = now.getFullYear() + '-' + (now.getMonth()+1) + '-' + now.getDate();
+                const selectedStr = selectedDate.getFullYear() + '-' + (selectedDate.getMonth()+1) + '-' + selectedDate.getDate();
+
+                if (selectedStr === todayStr) {
+                    // Today selected -> only future times
+                    const allowedTimes = [];
+                    let hour = now.getHours();
+                    let minute = Math.ceil(now.getMinutes() / 15) * 15; // round to next 15-min
+
+                    while (hour < 24) {
+                        while (minute < 60) {
+                            const h = hour < 10 ? '0' + hour : hour;
+                            const m = minute < 10 ? '0' + minute : minute;
+                            allowedTimes.push(h + ':' + m);
+                            minute += 15;
+                        }
+                        hour++;
+                        minute = 0;
+                    }
+
+                    this.setOptions({ allowTimes: allowedTimes });
+                } else {
+                    // Future date selected -> all times
+                    this.setOptions({ allowTimes: null });
+                }
+            }
+        });
+    });
+    </script>
+</body>
+</html>
+
+****************************time validation***************************
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>DateTime Picker Example</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jquery-datetimepicker/2.5.20/jquery.datetimepicker.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-datetimepicker/2.5.20/jquery.datetimepicker.full.min.js"></script>
+   
+</head>
+<body>
+   
+        
+        <div class="input-group">
+            <label for="datetimepicker">Choose Date & Time:</label>
+            <input type="text" id="datetimepicker" placeholder="Click to select date & time">
+        </div>
+        
+        
+   
+
+    <script>
+    $(document).ready(function() {
+        $('#datetimepicker').datetimepicker({
+            format: 'Y-m-d H:i A',
+            step: 15,
+            minDate: 0, // Disable past dates
+            onShow: function(ct) {
+                updateTimeOptions.call(this, ct);
+            },
+            onChangeDateTime: function(dp, $input) {
+                // Update time options when date changes
+                updateTimeOptions.call(this, dp);
+            }
+        });
+
+        function updateTimeOptions(ct) {
+            const now = new Date();
+            const inputVal = this.val();
+            let selectedDate;
+
+            if (inputVal) {
+                selectedDate = new Date(inputVal);
+            } else {
+                selectedDate = ct || now;
+            }
+
+            // Format dates to compare only Y-M-D
+            const todayStr = now.getFullYear() + '-' + (now.getMonth()+1) + '-' + now.getDate();
+            const selectedStr = selectedDate.getFullYear() + '-' + (selectedDate.getMonth()+1) + '-' + selectedDate.getDate();
+
+            if (selectedStr === todayStr) {
+                // Today selected -> only future times
+                const allowedTimes = [];
+                let hour = now.getHours();
+                let minute = Math.ceil(now.getMinutes() / 15) * 15; // round to next 15-min
+
+                // If minute rounding goes to 60, increment hour and reset minute
+                if (minute === 60) {
+                    hour++;
+                    minute = 0;
+                }
+
+                while (hour < 24) {
+                    while (minute < 60) {
+                        const h = hour < 10 ? '0' + hour : hour;
+                        const m = minute < 10 ? '0' + minute : minute;
+                        allowedTimes.push(h + ':' + m);
+                        minute += 15;
+                    }
+                    hour++;
+                    minute = 0;
+                }
+
+                this.setOptions({ allowTimes: allowedTimes });
+            } else {
+                // Future date selected -> all times
+                const allTimes = [];
+                for (let hour = 0; hour < 24; hour++) {
+                    for (let minute = 0; minute < 60; minute += 15) {
+                        const h = hour < 10 ? '0' + hour : hour;
+                        const m = minute < 10 ? '0' + minute : minute;
+                        allTimes.push(h + ':' + m);
+                    }
+                }
+                this.setOptions({ allowTimes: allTimes });
+            }
+        }
+    });
+    </script>
+</body>
+</html>
+****************************toastr function*********************
+<%@ page import="java.sql.*" %>
+<%
+    String qty = request.getParameter("quantity");
+    String notes = request.getParameter("notes");
+    String datetime = request.getParameter("order_datetime");
+
+    String jdbcURL = "jdbc:mysql://localhost:3306/suji";
+    String dbUser = "root";
+    String dbPass = "manager";
+
+    String message = "";
+    if (qty != null && notes != null && datetime != null) {
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+            Connection conn = DriverManager.getConnection(jdbcURL, dbUser, dbPass);
+
+            String sql = "INSERT INTO orders1 (quantity, notes, order_datetime) VALUES (?, ?, ?)";
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setInt(1, Integer.parseInt(qty));
+            stmt.setString(2, notes);
+            stmt.setString(3, datetime);
+
+            int row = stmt.executeUpdate();
+            if (row > 0) {
+              //  message = "Order placed successfully!";
+            } else {
+             //   message = "Failed to place order.";
+            }
+
+            stmt.close();
+            conn.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+           // message = "Error: " + e.getMessage();
+        }
+    } else {
+       // message = "Please provide all required fields.";
+    }
+
+    // Set message in session and redirect to home.jsp
+    session.setAttribute("orderMessage", "message");
+    session.setAttribute("orderMessage1", "save message");
+    response.sendRedirect("home.jsp");
+%>
+******************login.jsp********************
+<%@ page import="java.sql.*" %>
+<%
+    String qty = request.getParameter("quantity");
+    String notes = request.getParameter("notes");
+    String datetime = request.getParameter("order_datetime");
+
+    String jdbcURL = "jdbc:mysql://localhost:3306/suji";
+    String dbUser = "root";
+    String dbPass = "manager";
+
+    String message = "";
+    if (qty != null && notes != null && datetime != null) {
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+            Connection conn = DriverManager.getConnection(jdbcURL, dbUser, dbPass);
+
+            String sql = "INSERT INTO orders1 (quantity, notes, order_datetime) VALUES (?, ?, ?)";
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setInt(1, Integer.parseInt(qty));
+            stmt.setString(2, notes);
+            stmt.setString(3, datetime);
+
+            int row = stmt.executeUpdate();
+            if (row > 0) {
+              //  message = "Order placed successfully!";
+            } else {
+             //   message = "Failed to place order.";
+            }
+
+            stmt.close();
+            conn.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+           // message = "Error: " + e.getMessage();
+        }
+    } else {
+       // message = "Please provide all required fields.";
+    }
+
+    // Set message in session and redirect to home.jsp
+    session.setAttribute("orderMessage", "message");
+    session.setAttribute("orderMessage1", "save message");
+    response.sendRedirect("home.jsp");
+%>
+************************orderservlet***********
+<%@ page import="java.sql.*" %>
+<%
+    String qty = request.getParameter("quantity");
+    String notes = request.getParameter("notes");
+    String datetime = request.getParameter("order_datetime");
+
+    String jdbcURL = "jdbc:mysql://localhost:3306/suji";
+    String dbUser = "root";
+    String dbPass = "manager";
+
+    String message = "";
+    if (qty != null && notes != null && datetime != null) {
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+            Connection conn = DriverManager.getConnection(jdbcURL, dbUser, dbPass);
+
+            String sql = "INSERT INTO orders1 (quantity, notes, order_datetime) VALUES (?, ?, ?)";
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setInt(1, Integer.parseInt(qty));
+            stmt.setString(2, notes);
+            stmt.setString(3, datetime);
+
+            int row = stmt.executeUpdate();
+            if (row > 0) {
+              //  message = "Order placed successfully!";
+            } else {
+             //   message = "Failed to place order.";
+            }
+
+            stmt.close();
+            conn.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+           // message = "Error: " + e.getMessage();
+        }
+    } else {
+       // message = "Please provide all required fields.";
+    }
+
+    // Set message in session and redirect to home.jsp
+    session.setAttribute("orderMessage", "message");
+    session.setAttribute("orderMessage1", "save message");
+    response.sendRedirect("home.jsp");
+%>
+****************modify button can enable****************
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Modify Button Timer</title>
+</head>
+<body>
+
+<h3>Appointment Details</h3>
+<p>Allotment Time: 26.11.2025 01:30</p>
+<p>Service Time: 26.11.2025 12:00</p>
+
+<button id="modifyBtn" disabled>Modify</button>
+<p id="timer"></p>
+
+<script>
+// Allotment time
+const allotmentTime = new Date('2025-11-26T01:30:00'); // 26 Nov 2025 01:30
+
+// Service time
+const serviceTime = new Date('2025-11-26T12:00:00'); // 26 Nov 2025 12:00
+
+// Cutoff time to stop modifications (1 hour before service)
+const modifyCutoffTime = new Date(serviceTime.getTime() - 60 * 60 * 1000); // 11:00
+
+const modifyBtn = document.getElementById('modifyBtn');
+const timerDisplay = document.getElementById('timer');
+
+function updateTimer() {
+    const now = new Date();
+
+    if (now < allotmentTime) {
+        modifyBtn.disabled = true;
+        const diff = allotmentTime - now;
+        const hours = Math.floor(diff / (1000 * 60 * 60));
+        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+        timerDisplay.textContent = `Modify will be enabled in ${hours}h ${minutes}m ${seconds}s`;
+    } else if (now >= allotmentTime && now < modifyCutoffTime) {
+        modifyBtn.disabled = false;
+        const diff = modifyCutoffTime - now;
+        const hours = Math.floor(diff / (1000 * 60 * 60));
+        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+        timerDisplay.textContent = `You can modify your appointment. Time left to modify: ${hours}h ${minutes}m ${seconds}s`;
+    } else {
+        modifyBtn.disabled = true;
+        timerDisplay.textContent = "Modification period has ended.";
+    }
+}
+
+// Update timer every second
+setInterval(updateTimer, 1000);
+updateTimer();
+</script>
+
+</body>
+</html>
+
+
